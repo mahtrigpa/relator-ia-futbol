@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relator IA — relato y comentario de fútbol con dos voces</title>
+<meta name="description" content="Un relator y un comentarista de fútbol generados con IA, en español latino. Prototipo en desarrollo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--turf:#1d5a38;--turf2:#17492d;--chalk:#f3f6ef;--card-y:#f6d63a;--card-b:#7fb7ff;--ink:#0e2418;
+--display:"Big Shoulders Display",Impact,sans-serif;--body:Figtree,system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--turf);color:var(--chalk);font:400 1.05rem/1.6 var(--body);
+background-image:repeating-linear-gradient(90deg,var(--turf) 0 90px,var(--turf2) 90px 180px)}
+main{max-width:960px;margin:0 auto;padding:clamp(20px,5vw,56px)}
+h1{font:900 clamp(3rem,11vw,7.5rem)/.88 var(--display);margin:.3em 0 .2em;letter-spacing:.005em}
+h2{font:800 clamp(1.6rem,4vw,2.4rem)/1 var(--display);margin:0 0 .5em}
+p{max-width:62ch}
+.lead{font-size:1.2rem}
+.pill{display:inline-block;background:var(--card-y);color:var(--ink);font-weight:600;font-size:.85rem;padding:.2em .8em;border-radius:3px;transform:rotate(-2deg)}
+.stage{background:var(--chalk);color:var(--ink);border-radius:10px;padding:clamp(16px,3vw,32px);margin:2rem 0;border:3px solid var(--chalk);outline:2px solid rgba(243,246,239,.5);outline-offset:6px}
+.score{display:flex;justify-content:space-between;align-items:center;font:900 clamp(1.4rem,4vw,2.2rem) var(--display);border-bottom:2px solid var(--ink);padding-bottom:.4em;margin-bottom:1em;gap:1rem}
+.line{display:flex;gap:.9rem;padding:.7em .8em;border-radius:6px;margin:.4em 0;opacity:.45;transition:opacity .2s,background .2s}
+.line.on{opacity:1;background:#e3ebdc}
+.who{flex:0 0 7.2em;font:800 1.15rem/1.3 var(--display)}
+.who i{display:block;font:600 .75rem var(--body);font-style:normal;opacity:.7}
+.r .who{color:#8a6d00}.c .who{color:#1f5fa8}
+.line p{margin:0}
+.btns{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.2rem}
+button{font:600 1rem var(--body);padding:.7em 1.3em;border:2px solid var(--ink);background:var(--ink);color:var(--chalk);border-radius:6px;cursor:pointer}
+button.alt{background:transparent;color:var(--ink)}
+button:focus-visible{outline:3px solid var(--card-b);outline-offset:2px}
+.note{font-size:.85rem;opacity:.75;margin:.8rem 0 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem;margin:1.5rem 0}
+.cols div{border-left:4px solid var(--card-y);padding-left:1rem}
+.cols h3{margin:0 0 .2em;font:800 1.4rem var(--display)}
+.cols p{margin:0}
+footer{border-top:2px solid rgba(243,246,239,.4);margin-top:3rem;padding-top:1rem;font-size:.9rem}
+a{color:var(--card-y)}
+@media(max-width:560px){.line{flex-direction:column;gap:.1rem}.who{flex-basis:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<span class="pill">Prototipo en desarrollo</span>
+<h1>Relator y comentarista<br>con IA</h1>
+<p class="lead">Dos voces para cada jugada: el relator canta el gol, el comentarista explica por qué pasó. En español latino.</p>
+
+<section class="stage" aria-labelledby="demo">
+  <h2 id="demo" style="color:var(--ink)">Demo con guion de ejemplo</h2>
+  <div class="score"><span>Rayos FC</span><span id="marcador">0 – 0</span><span>Halcones</span></div>
+  <div id="lines"></div>
+  <div class="btns">
+    <button id="play">Escuchar</button>
+    <button id="next" class="alt">Otra jugada</button>
+    <button id="stop" class="alt">Detener</button>
+  </div>
+  <p class="note">El texto es un guion escrito a mano con equipos ficticios. La voz usa el motor de tu navegador. Aún no hay IA generando el relato.</p>
+</section>
+
+<h2>Qué vamos a construir</h2>
+<div class="cols">
+  <div><h3>Relator</h3><p>Ritmo rápido, emoción, nombres y marcador. Narra lo que ocurre.</p></div>
+  <div><h3>Comentarista</h3><p>Pausa, táctica y contexto. Habla después del lance, no encima.</p></div>
+  <div><h3>Entrada de datos</h3><p>Primero eventos escritos (gol, falta, tiro). Después, datos de partidos con licencia clara.</p></div>
+</div>
+
+<footer>Proyecto de <a href="https://github.com/mahtrigpa">Matías (mahtrigpa)</a>. Sin promesas de resultados ni ventas. Cuando haya afiliados o cobros, se avisará aquí.</footer>
+</main>
+<script>
+const PLAYS=[
+ {m:"0 – 0",l:[["r","¡Sale el contragolpe de Rayos! Mendoza arranca por la derecha, supera a uno, a dos…"],["r","¡Centro al área, cabezazo y GOOOL de Rayos FC!"],["c","Ojo con el movimiento previo: el lateral dejó la banda libre y Halcones tardó en cerrar."]],g:"1 – 0"},
+ {m:"1 – 0",l:[["r","Halcones se acerca, Ortega remata desde fuera del área… ¡lo desvía el portero!"],["c","Buena lectura del arquero. Cerró el ángulo antes del disparo, por eso no hubo rebote peligroso."]],g:"1 – 0"},
+ {m:"1 – 0",l:[["r","¡Falta en tres cuartos! Se acomoda Salazar, barrera de cuatro… ¡disparo y GOL de Halcones!"],["c","La barrera se abrió medio paso. Eso fue suficiente para que el balón entrara."]],g:"1 – 1"}
+];
+let i=0,t=[],stopped=false;
+const box=document.getElementById("lines"),sc=document.getElementById("marcador");
+function render(){const p=PLAYS[i];sc.textContent=p.m;box.innerHTML="";
+ p.l.forEach(([k,txt])=>{const d=document.createElement("div");d.className="line "+k;
+  d.innerHTML=`<div class="who">${k==="r"?"Relator":"Comentarista"}<i>${k==="r"?"voz 1":"voz 2"}</i></div><p></p>`;
+  d.querySelector("p").textContent=txt;box.appendChild(d)})}
+function speak(k,txt,el,done){
+ el.classList.add("on");
+ if(!("speechSynthesis" in window)){setTimeout(()=>{el.classList.remove("on");done()},2200);return}
+ const u=new SpeechSynthesisUtterance(txt),v=speechSynthesis.getVoices().filter(x=>x.lang.toLowerCase().startsWith("es"));
+ if(v.length)u.voice=k==="r"?v[0]:(v[1]||v[0]);
+ u.lang="es-MX";u.rate=k==="r"?1.15:.95;u.pitch=k==="r"?1.15:.8;
+ u.onend=()=>{el.classList.remove("on");done()};u.onerror=u.onend;speechSynthesis.speak(u)}
+function play(){stop();stopped=false;const els=[...box.children],p=PLAYS[i];
+ (function go(n){if(stopped)return;if(n>=els.length){sc.textContent=p.g;return}speak(p.l[n][0],p.l[n][1],els[n],()=>go(n+1))})(0)}
+function stop(){stopped=true;if("speechSynthesis" in window)speechSynthesis.cancel();[...box.children].forEach(e=>e.classList.remove("on"))}
+document.getElementById("play").onclick=play;
+document.getElementById("stop").onclick=stop;
+document.getElementById("next").onclick=()=>{stop();i=(i+1)%PLAYS.length;render()};
+if("speechSynthesis" in window)speechSynthesis.onvoiceschanged=()=>{};
+render();
+</script>
+</body>
+</html>
