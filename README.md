@@ -2,7 +2,7 @@
 
 Relator y comentarista de fútbol con IA, en español latino. Dos voces: el relator narra la jugada, el comentarista la analiza.
 
-**Estado:** prototipo. La página actual es una demo con guion escrito a mano y equipos ficticios; la voz usa la API del navegador (SpeechSynthesis). Todavía no hay IA generando texto.
+**Estado:** prototipo. Panel de eventos con relato y comentario por plantillas (equipos ficticios). Voz con la API del navegador (SpeechSynthesis). Todavía no hay IA generando texto.
 
 ## Hoja de ruta
 1. Investigar proyectos similares en GitHub (licencias y enfoque).
