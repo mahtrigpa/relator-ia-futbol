@@ -4,34 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Relator IA — relato y comentario de fútbol con dos voces</title>
-<meta name="description" content="Un relator y un comentarista de fútbol generados con IA, en español latino. Prototipo en desarrollo.">
+<meta name="description" content="Pulsa un evento del partido y escucha a un relator y un comentarista en español. Prototipo gratuito en desarrollo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--turf:#1d5a38;--turf2:#17492d;--chalk:#f3f6ef;--card-y:#f6d63a;--card-b:#7fb7ff;--ink:#0e2418;
 --display:"Big Shoulders Display",Impact,sans-serif;--body:Figtree,system-ui,sans-serif}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
 body{margin:0;background:var(--turf);color:var(--chalk);font:400 1.05rem/1.6 var(--body);
 background-image:repeating-linear-gradient(90deg,var(--turf) 0 90px,var(--turf2) 90px 180px)}
 main{max-width:960px;margin:0 auto;padding:clamp(20px,5vw,56px)}
-h1{font:900 clamp(3rem,11vw,7.5rem)/.88 var(--display);margin:.3em 0 .2em;letter-spacing:.005em}
-h2{font:800 clamp(1.6rem,4vw,2.4rem)/1 var(--display);margin:0 0 .5em}
-p{max-width:62ch}
-.lead{font-size:1.2rem}
+h1{font:900 clamp(3rem,11vw,7rem)/.88 var(--display);margin:.3em 0 .2em}
+h2{font:800 clamp(1.5rem,4vw,2.2rem)/1 var(--display);margin:0 0 .6em}
+p{max-width:62ch}.lead{font-size:1.2rem}
 .pill{display:inline-block;background:var(--card-y);color:var(--ink);font-weight:600;font-size:.85rem;padding:.2em .8em;border-radius:3px;transform:rotate(-2deg)}
 .stage{background:var(--chalk);color:var(--ink);border-radius:10px;padding:clamp(16px,3vw,32px);margin:2rem 0;border:3px solid var(--chalk);outline:2px solid rgba(243,246,239,.5);outline-offset:6px}
-.score{display:flex;justify-content:space-between;align-items:center;font:900 clamp(1.4rem,4vw,2.2rem) var(--display);border-bottom:2px solid var(--ink);padding-bottom:.4em;margin-bottom:1em;gap:1rem}
-.line{display:flex;gap:.9rem;padding:.7em .8em;border-radius:6px;margin:.4em 0;opacity:.45;transition:opacity .2s,background .2s}
-.line.on{opacity:1;background:#e3ebdc}
-.who{flex:0 0 7.2em;font:800 1.15rem/1.3 var(--display)}
-.who i{display:block;font:600 .75rem var(--body);font-style:normal;opacity:.7}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem;font:900 clamp(1.3rem,4vw,2.2rem) var(--display);border-bottom:2px solid var(--ink);padding-bottom:.4em;margin-bottom:1em}
+.score span:last-child{text-align:right}
+.score b{font-size:1.4em;letter-spacing:.05em}
+.row{display:flex;gap:.8rem;flex-wrap:wrap;align-items:end;margin:.8rem 0}
+label{font-size:.9rem;font-weight:600;display:flex;flex-direction:column;gap:.2rem}
+input,select{font:400 1rem var(--body);padding:.5em .7em;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);min-width:0}
+.team{display:flex;gap:.5rem}
+.team label{flex-direction:row;align-items:center;gap:.4rem;border:2px solid var(--ink);padding:.4em .8em;border-radius:6px;cursor:pointer}
+.team input{min-width:auto;accent-color:var(--ink)}
+.evs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.5rem;margin:1rem 0}
+button{font:600 1rem var(--body);padding:.7em 1em;border:2px solid var(--ink);background:var(--ink);color:var(--chalk);border-radius:6px;cursor:pointer}
+button.alt{background:transparent;color:var(--ink)}
+button.gol{background:var(--card-y);color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
+#log{max-height:320px;overflow:auto;border-top:2px solid var(--ink);margin-top:1rem;padding-top:.5rem}
+.line{display:flex;gap:.9rem;padding:.55em .7em;border-radius:6px;margin:.3em 0}
+.line.on{background:#e3ebdc}
+.who{flex:0 0 7.2em;font:800 1.1rem/1.3 var(--display)}
 .r .who{color:#8a6d00}.c .who{color:#1f5fa8}
 .line p{margin:0}
-.btns{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.2rem}
-button{font:600 1rem var(--body);padding:.7em 1.3em;border:2px solid var(--ink);background:var(--ink);color:var(--chalk);border-radius:6px;cursor:pointer}
-button.alt{background:transparent;color:var(--ink)}
-button:focus-visible{outline:3px solid var(--card-b);outline-offset:2px}
+.empty{opacity:.7;margin:.5rem 0}
 .note{font-size:.85rem;opacity:.75;margin:.8rem 0 0}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem;margin:1.5rem 0}
 .cols div{border-left:4px solid var(--card-y);padding-left:1rem}
@@ -40,63 +48,146 @@ button:focus-visible{outline:3px solid var(--card-b);outline-offset:2px}
 footer{border-top:2px solid rgba(243,246,239,.4);margin-top:3rem;padding-top:1rem;font-size:.9rem}
 a{color:var(--card-y)}
 @media(max-width:560px){.line{flex-direction:column;gap:.1rem}.who{flex-basis:auto}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
 <span class="pill">Prototipo en desarrollo</span>
 <h1>Relator y comentarista<br>con IA</h1>
-<p class="lead">Dos voces para cada jugada: el relator canta el gol, el comentarista explica por qué pasó. En español latino.</p>
+<p class="lead">Elige un equipo, pulsa lo que pasó en la cancha y escucha a dos voces: el relator canta la jugada y el comentarista la explica.</p>
 
-<section class="stage" aria-labelledby="demo">
-  <h2 id="demo" style="color:var(--ink)">Demo con guion de ejemplo</h2>
-  <div class="score"><span>Rayos FC</span><span id="marcador">0 – 0</span><span>Halcones</span></div>
-  <div id="lines"></div>
-  <div class="btns">
-    <button id="play">Escuchar</button>
-    <button id="next" class="alt">Otra jugada</button>
-    <button id="stop" class="alt">Detener</button>
+<section class="stage" aria-labelledby="panel">
+  <h2 id="panel">Panel del partido</h2>
+  <div class="score" aria-live="polite"><span id="nl">Rayos FC</span><b id="mk">0 – 0</b><span id="nv">Halcones</span></div>
+
+  <div class="row">
+    <label>Local <input id="inL" value="Rayos FC" maxlength="24"></label>
+    <label>Visitante <input id="inV" value="Halcones" maxlength="24"></label>
+    <label>Jugador (opcional) <input id="jug" placeholder="Ej. Mendoza" maxlength="24"></label>
   </div>
-  <p class="note">El texto es un guion escrito a mano con equipos ficticios. La voz usa el motor de tu navegador. Aún no hay IA generando el relato.</p>
+  <div class="row">
+    <div class="team" role="radiogroup" aria-label="Equipo que hace la jugada">
+      <label><input type="radio" name="eq" value="L" checked> <span id="rL">Rayos FC</span></label>
+      <label><input type="radio" name="eq" value="V"> <span id="rV">Halcones</span></label>
+    </div>
+  </div>
+
+  <div class="evs">
+    <button class="gol" data-e="gol">Gol</button>
+    <button data-e="atajada">Tiro atajado</button>
+    <button data-e="afuera">Tiro afuera</button>
+    <button data-e="falta">Falta</button>
+    <button data-e="amarilla">Amarilla</button>
+    <button data-e="roja">Roja</button>
+    <button data-e="corner">Córner</button>
+    <button data-e="cambio">Cambio</button>
+  </div>
+
+  <div class="row">
+    <label>Voz relator <select id="vR"></select></label>
+    <label>Voz comentarista <select id="vC"></select></label>
+    <button class="alt" id="mute" aria-pressed="false">Silenciar voces</button>
+    <button class="alt" id="reset">Reiniciar partido</button>
+  </div>
+
+  <div id="log" aria-live="polite"><p class="empty">Aún no hay jugadas. Pulsa un evento.</p></div>
+  <p class="note">Texto generado con plantillas escritas a mano, sin IA todavía. Las voces vienen de tu navegador y suenan distinto según el dispositivo.</p>
 </section>
 
-<h2>Qué vamos a construir</h2>
+<h2>Qué sigue</h2>
 <div class="cols">
-  <div><h3>Relator</h3><p>Ritmo rápido, emoción, nombres y marcador. Narra lo que ocurre.</p></div>
-  <div><h3>Comentarista</h3><p>Pausa, táctica y contexto. Habla después del lance, no encima.</p></div>
-  <div><h3>Entrada de datos</h3><p>Primero eventos escritos (gol, falta, tiro). Después, datos de partidos con licencia clara.</p></div>
+  <div><h3>Más frases</h3><p>Más variedad y modismos de distintos países de habla hispana.</p></div>
+  <div><h3>IA opcional</h3><p>Un modelo de lenguaje para frases nuevas, solo si hay una opción gratuita y segura.</p></div>
+  <div><h3>Datos reales</h3><p>Eventos de partidos con licencia clara, no antes.</p></div>
 </div>
 
-<footer>Proyecto de <a href="https://github.com/mahtrigpa">Matías (mahtrigpa)</a>. Sin promesas de resultados ni ventas. Cuando haya afiliados o cobros, se avisará aquí.</footer>
+<footer>Proyecto de <a href="https://github.com/mahtrigpa">Matías (mahtrigpa)</a>. Equipos ficticios por defecto. Sin promesas de resultados ni ventas.</footer>
 </main>
 <script>
-const PLAYS=[
- {m:"0 – 0",l:[["r","¡Sale el contragolpe de Rayos! Mendoza arranca por la derecha, supera a uno, a dos…"],["r","¡Centro al área, cabezazo y GOOOL de Rayos FC!"],["c","Ojo con el movimiento previo: el lateral dejó la banda libre y Halcones tardó en cerrar."]],g:"1 – 0"},
- {m:"1 – 0",l:[["r","Halcones se acerca, Ortega remata desde fuera del área… ¡lo desvía el portero!"],["c","Buena lectura del arquero. Cerró el ángulo antes del disparo, por eso no hubo rebote peligroso."]],g:"1 – 0"},
- {m:"1 – 0",l:[["r","¡Falta en tres cuartos! Se acomoda Salazar, barrera de cuatro… ¡disparo y GOL de Halcones!"],["c","La barrera se abrió medio paso. Eso fue suficiente para que el balón entrara."]],g:"1 – 1"}
-];
-let i=0,t=[],stopped=false;
-const box=document.getElementById("lines"),sc=document.getElementById("marcador");
-function render(){const p=PLAYS[i];sc.textContent=p.m;box.innerHTML="";
- p.l.forEach(([k,txt])=>{const d=document.createElement("div");d.className="line "+k;
-  d.innerHTML=`<div class="who">${k==="r"?"Relator":"Comentarista"}<i>${k==="r"?"voz 1":"voz 2"}</i></div><p></p>`;
-  d.querySelector("p").textContent=txt;box.appendChild(d)})}
-function speak(k,txt,el,done){
- el.classList.add("on");
- if(!("speechSynthesis" in window)){setTimeout(()=>{el.classList.remove("on");done()},2200);return}
- const u=new SpeechSynthesisUtterance(txt),v=speechSynthesis.getVoices().filter(x=>x.lang.toLowerCase().startsWith("es"));
- if(v.length)u.voice=k==="r"?v[0]:(v[1]||v[0]);
- u.lang="es-MX";u.rate=k==="r"?1.15:.95;u.pitch=k==="r"?1.15:.8;
- u.onend=()=>{el.classList.remove("on");done()};u.onerror=u.onend;speechSynthesis.speak(u)}
-function play(){stop();stopped=false;const els=[...box.children],p=PLAYS[i];
- (function go(n){if(stopped)return;if(n>=els.length){sc.textContent=p.g;return}speak(p.l[n][0],p.l[n][1],els[n],()=>go(n+1))})(0)}
-function stop(){stopped=true;if("speechSynthesis" in window)speechSynthesis.cancel();[...box.children].forEach(e=>e.classList.remove("on"))}
-document.getElementById("play").onclick=play;
-document.getElementById("stop").onclick=stop;
-document.getElementById("next").onclick=()=>{stop();i=(i+1)%PLAYS.length;render()};
-if("speechSynthesis" in window)speechSynthesis.onvoiceschanged=()=>{};
-render();
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let S={L:0,V:0};
+const names=()=>({L:$("inL").value.trim()||"Local",V:$("inV").value.trim()||"Visitante"});
+
+// Plantillas: x = {eq, rival, j (jugador), mk (marcador)}
+const T={
+gol:{r:[x=>`¡GOOOL de ${x.eq}! ¡${x.j} la manda a guardar! ¡Qué manera de definir!`,
+        x=>`¡Y la red se sacude! ¡Gol de ${x.eq}, gol de ${x.j}! ¡Se desata la locura!`,
+        x=>`¡Lo hizo ${x.j}! ¡Gol, gol, gol de ${x.eq}! Y el marcador cambia: ${x.mk}.`],
+     c:[x=>`Ojo con la jugada: ${x.rival} perdió la marca y ${x.eq} castigó de inmediato.`,
+        x=>`Buena definición. Eligió bien el ángulo y no le dio opciones al arquero.`,
+        x=>`Eso viene de una buena circulación previa. ${x.eq} encontró el espacio justo.`]},
+atajada:{r:[x=>`¡Dispara ${x.j}! ¡Y responde el arquero de ${x.rival}! ¡Qué atajada!`,
+        x=>`¡Remate de ${x.eq}, fuerte y al arco! ¡Se lo niega el portero!`],
+     c:[x=>`Cerró bien el ángulo antes del disparo, por eso no hubo rebote peligroso.`,
+        x=>`Buen tiro, pero salió muy cerca del arquero. Faltó colocarla un poco más.`]},
+afuera:{r:[x=>`¡Intenta ${x.j}! ¡Pero se va desviado! Por poquito, por poquito.`,
+        x=>`Remata ${x.eq}... ¡y la manda al lado! Se salva ${x.rival}.`],
+     c:[x=>`Se apresuró en el golpeo. Con un toque más podía haber encontrado mejor ángulo.`,
+        x=>`Esa jugada merecía más calma. Tenía compañeros mejor ubicados.`]},
+falta:{r:[x=>`Se detiene el juego. Falta de ${x.eq}, y el árbitro marca sin dudar.`,
+        x=>`Choque fuerte, cae el rival y suena el silbato. Falta de ${x.eq}.`],
+     c:[x=>`Llegó tarde a la disputa. Son faltas que le cuestan caro a ${x.eq} si se repiten.`,
+        x=>`Hay que cuidar esa zona. Un tiro libre ahí es peligroso para ${x.eq}.`]},
+amarilla:{r:[x=>`¡Y llega la tarjeta amarilla para ${x.j}, de ${x.eq}!`,
+        x=>`El árbitro saca la amarilla. Amonestado ${x.j}.`],
+     c:[x=>`Ahora tendrá que cuidarse. Con amarilla no puede entrar igual a cada balón.`,
+        x=>`Era una falta para tarjeta. El árbitro no tuvo mucha duda.`]},
+roja:{r:[x=>`¡Roja directa! ¡Se va expulsado ${x.j}, de ${x.eq}! ¡Se complica todo!`,
+        x=>`¡El árbitro saca la roja! ¡${x.eq} se queda con uno menos!`],
+     c:[x=>`Cambia por completo el partido. ${x.eq} tendrá que replantear su esquema atrás.`,
+        x=>`Con un jugador menos, el ritmo y la presión se vuelven otra historia.`]},
+corner:{r:[x=>`Córner para ${x.eq}. Se prepara el centro, atención en el área.`,
+        x=>`Tiro de esquina a favor de ${x.eq}. Todos al área, a pelear arriba.`],
+     c:[x=>`Ahí hay que cuidar el primer palo. Es donde suelen llegar las mejores opciones.`,
+        x=>`${x.rival} debe marcar bien en el área y no perder de vista el segundo balón.`]},
+cambio:{r:[x=>`Cambio en ${x.eq}. Entra ${x.j} y sale uno de sus compañeros.`,
+        x=>`Movimiento en el banquillo de ${x.eq}. Se acerca ${x.j} a la banda.`],
+     c:[x=>`Busca aire fresco en el medio campo. Veremos si cambia el ritmo.`,
+        x=>`Es un cambio con intención clara: ganar presencia en ataque.`]}
+};
+
+function speak(k,txt,el){
+ if(!("speechSynthesis" in window)||$("mute").getAttribute("aria-pressed")==="true")return;
+ const u=new SpeechSynthesisUtterance(txt),vs=speechSynthesis.getVoices();
+ const sel=$(k==="r"?"vR":"vC").value,v=vs.find(x=>x.name===sel);
+ if(v){u.voice=v;u.lang=v.lang}else u.lang="es-MX";
+ u.rate=k==="r"?1.15:.95;u.pitch=k==="r"?1.15:.8;
+ u.onstart=()=>el.classList.add("on");u.onend=u.onerror=()=>el.classList.remove("on");
+ speechSynthesis.speak(u);
+}
+function add(k,txt){
+ const log=$("log"),e=log.querySelector(".empty");if(e)e.remove();
+ const d=document.createElement("div");d.className="line "+k;
+ d.innerHTML='<div class="who">'+(k==="r"?"Relator":"Comentarista")+'</div><p></p>';
+ d.querySelector("p").textContent=txt;log.appendChild(d);log.scrollTop=log.scrollHeight;
+ speak(k,txt,d);
+}
+function mk(){const n=names();return `${n.L} ${S.L} – ${S.V} ${n.V}`}
+function update(){const n=names();$("nl").textContent=n.L;$("nv").textContent=n.V;$("rL").textContent=n.L;$("rV").textContent=n.V;$("mk").textContent=`${S.L} – ${S.V}`}
+function event(e){
+ const n=names(),q=document.querySelector('input[name=eq]:checked').value,o=q==="L"?"V":"L";
+ if(e==="gol")S[q]++;
+ const x={eq:n[q],rival:n[o],j:$("jug").value.trim()||"el delantero",mk:mk()};
+ if(e==="cambio"&&!$("jug").value.trim())x.j="un jugador de refresco";
+ if(e==="amarilla"||e==="roja"){if(!$("jug").value.trim())x.j="un jugador"}
+ if(window.speechSynthesis)speechSynthesis.cancel();
+ add("r",pick(T[e].r)(x));add("c",pick(T[e].c)(x));update();
+}
+document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>event(b.dataset.e));
+["inL","inV"].forEach(id=>$(id).oninput=update);
+$("mute").onclick=function(){const m=this.getAttribute("aria-pressed")==="true";this.setAttribute("aria-pressed",!m);this.textContent=m?"Silenciar voces":"Activar voces";if(!m&&window.speechSynthesis)speechSynthesis.cancel()};
+$("reset").onclick=()=>{S={L:0,V:0};if(window.speechSynthesis)speechSynthesis.cancel();$("log").innerHTML='<p class="empty">Aún no hay jugadas. Pulsa un evento.</p>';update()};
+function voices(){
+ if(!window.speechSynthesis)return;
+ const vs=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith("es"));
+ ["vR","vC"].forEach((id,i)=>{const s=$(id),cur=s.value;
+  s.innerHTML=vs.length?vs.map(v=>`<option>${v.name}</option>`).join(""):"<option value=''>Voz por defecto</option>";
+  s.value=cur||(vs[i]||vs[0]||{}).name||""});
+}
+if(window.speechSynthesis){speechSynthesis.onvoiceschanged=voices;voices()}
+update();
 </script>
 </body>
 </html>
