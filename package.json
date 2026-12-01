@@ -1,0 +1,2 @@
+{ "name": "relator-ia-futbol", "version": "0.2.0", "type": "module", "license": "MIT",
+  "scripts": { "prueba": "node pruebas/tanda1.test.mjs", "demo": "node demo-tanda1.mjs" } }
